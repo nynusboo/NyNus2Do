@@ -4,9 +4,19 @@ export type GlassTheme = "dark" | "light";
 export type GlassStyle = "clear" | "regular" | "widgets";
 export type ColorPalette = "ochre" | "terracotta" | "sage" | "rosewood" | "slate";
 export type TaskPalette = "warm" | "sunset" | "earth" | "pastel";
-export type AppMode = "calendar" | "pomodoro";
+export type AppMode = "calendar" | "notes" | "pomodoro";
 export type PomodoroPhase = "focus" | "shortBreak" | "longBreak";
 export type RepeatRule = "none" | "daily" | "weekdays" | "weekly";
+
+export interface NoteItem {
+  id: string;
+  title: string;
+  content: string;
+  color?: string;
+  pinned: boolean;
+  updatedAt: string;
+  createdAt: string;
+}
 
 export interface TodoItem {
   id: string;
@@ -86,6 +96,7 @@ export interface AppSettings {
 
 export interface AppData {
   todos: TodoItem[];
+  notes: NoteItem[];
   calendarAccounts: CalendarAccount[];
   googleOAuthConfig: GoogleOAuthConfig;
   settings: AppSettings;

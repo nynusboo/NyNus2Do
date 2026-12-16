@@ -1,4 +1,4 @@
-import { Calendar, Minimize2, Timer } from "lucide-react";
+import { Calendar, Minimize2, StickyNote, Timer } from "lucide-react";
 import type { AppMode } from "../types";
 
 interface ViewTabsProps {
@@ -23,7 +23,7 @@ export function ViewTabs({
 
   return (
     <div className="px-2.5 pb-1.5 flex items-center gap-1.5">
-      <div className="tx-seg grid-cols-2 flex-1">
+      <div className="tx-seg grid-cols-3 flex-1">
         <button
           type="button"
           data-active={mode === "calendar"}
@@ -37,6 +37,16 @@ export function ViewTabs({
         </button>
         <button
           type="button"
+          data-active={mode === "notes"}
+          onClick={() => onChangeMode("notes")}
+          title="Ghi chú"
+          aria-label="Ghi chú"
+          className="tx-seg-item !h-7"
+        >
+          <StickyNote className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
           data-active={mode === "pomodoro"}
           onClick={() => onChangeMode("pomodoro")}
           title="Pomodoro"
@@ -45,7 +55,7 @@ export function ViewTabs({
         >
           <Timer className={`w-4 h-4 ${pomodoroRunning ? "text-[var(--accent)]" : ""}`} />
           {pomodoroRunning && (
-            <span className="tabular-nums text-[10px] px-1.5 rounded-full bg-[var(--accent-pill-bg)] text-[var(--text-primary)]">
+            <span className="tabular-nums text-[10px] px-1 rounded-full bg-[var(--accent-pill-bg)] text-[var(--text-primary)]">
               {mins}:{secs}
             </span>
           )}

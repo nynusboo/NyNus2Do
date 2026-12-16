@@ -10,6 +10,7 @@ import type {
   ColorPalette,
   GlassStyle,
   GlassTheme,
+  NoteItem,
   PinMode,
   Priority,
   RepeatRule,
@@ -55,6 +56,7 @@ function createInitialData(): AppData {
         createdAt: new Date().toISOString(),
       },
     ],
+    notes: [],
     calendarAccounts: [],
     googleOAuthConfig: {
       clientId: "",
@@ -101,6 +103,7 @@ function normalizeAppData(raw: unknown): AppData {
   const oauthRaw = (obj.googleOAuthConfig ?? obj.googleOauthConfig ?? {}) as Record<string, unknown>;
   const settings = normalizeSettings(obj.settings as Partial<AppSettings> | undefined);
   const todos = Array.isArray(obj.todos) ? (obj.todos as TodoItem[]) : [];
+  const notes = Array.isArray(obj.notes) ? (obj.notes as NoteItem[]) : [];
   const calendarAccounts = Array.isArray(obj.calendarAccounts)
     ? (obj.calendarAccounts as CalendarAccount[])
     : [];
@@ -109,10 +112,15 @@ function normalizeAppData(raw: unknown): AppData {
     clientSecret: typeof oauthRaw.clientSecret === "string" ? oauthRaw.clientSecret : "",
   };
 
-  if (todos.length === 0 && calendarAccounts.length === 0 && !googleOAuthConfig.clientId) {
+  if (
+    todos.length === 0 &&
+    notes.length === 0 &&
+    calendarAccounts.length === 0 &&
+    !googleOAuthConfig.clientId
+  ) {
     return { ...createInitialData(), settings };
   }
-  return { todos, calendarAccounts, googleOAuthConfig, settings };
+  return { todos, notes, calendarAccounts, googleOAuthConfig, settings };
 }
 
 export function useAppState() {
@@ -777,6 +785,58 @@ export function useAppState() {
     [syncCalendars]
   );
 
+  const addNote = useCallback(
+    (input?: { title?: string; content?: string; color?: string }): NoteItem => {
+      const now = new Date().toISOString();
+      const note: NoteItem = {
+        id: `note_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        title: input?.title?.trim() ?? "",
+        content: input?.content ?? "",
+        color: input?.color,
+        pinned: false,
+        updatedAt: now,
+        createdAt: now,
+      };
+      setData((prev) => ({
+        ...prev,
+        notes: [note, ...prev.notes],
+      }));
+      return note;
+    },
+    []
+  );
+
+  const updateNote = useCallback(
+    (
+      id: string,
+      patch: Partial<Pick<NoteItem, "title" | "content" | "color" | "pinned">>
+    ) => {
+      const now = new Date().toISOString();
+      setData((prev) => ({
+        ...prev,
+        notes: prev.notes.map((n) => (n.id === id ? { ...n, ...patch, updatedAt: now } : n)),
+      }));
+    },
+    []
+  );
+
+  const togglePinNote = useCallback((id: string) => {
+    const now = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      notes: prev.notes.map((n) =>
+        n.id === id ? { ...n, pinned: !n.pinned, updatedAt: now } : n
+      ),
+    }));
+  }, []);
+
+  const deleteNote = useCallback((id: string) => {
+    setData((prev) => ({
+      ...prev,
+      notes: prev.notes.filter((n) => n.id !== id),
+    }));
+  }, []);
+
   return {
     data,
     loaded,
@@ -791,6 +851,10 @@ export function useAppState() {
     deleteTodo,
     rescheduleOverdueToToday,
     incrementTodoPomodoro,
+    addNote,
+    updateNote,
+    togglePinNote,
+    deleteNote,
     setPinMode,
     setGlassAppearance,
     updateSettings,

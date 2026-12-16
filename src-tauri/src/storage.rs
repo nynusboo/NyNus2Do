@@ -160,11 +160,28 @@ impl Default for AppSettings {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteItem {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub content: String,
+    #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
+    pub pinned: bool,
+    pub updated_at: String,
+    pub created_at: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct AppData {
     #[serde(default)]
     pub todos: Vec<TodoItem>,
+    #[serde(default)]
+    pub notes: Vec<NoteItem>,
     #[serde(default)]
     pub calendar_accounts: Vec<CalendarAccount>,
     #[serde(default, rename = "googleOAuthConfig", alias = "googleOauthConfig")]

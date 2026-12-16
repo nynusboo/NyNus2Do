@@ -16,6 +16,7 @@ import {
 import { resolveTodoColor } from "./utils/palettes";
 import { TitleBar } from "./components/TitleBar";
 import { ViewTabs } from "./components/ViewTabs";
+import { NotesPanel } from "./components/NotesPanel";
 import { PomodoroPanel } from "./components/PomodoroPanel";
 import { ScheduleFeed } from "./components/ScheduleFeed";
 import { QuickAddBar } from "./components/QuickAddBar";
@@ -35,6 +36,10 @@ export default function App() {
     deleteTodo,
     rescheduleOverdueToToday,
     incrementTodoPomodoro,
+    addNote,
+    updateNote,
+    togglePinNote,
+    deleteNote,
     setPinMode,
     setGlassAppearance,
     updateSettings,
@@ -390,6 +395,15 @@ export default function App() {
                 onSelectTask={pomodoro.focusOnTask}
                 onClearLinkedTask={pomodoro.clearLinkedTask}
                 onChangeDurations={updateSettings}
+              />
+            ) : mode === "notes" ? (
+              <NotesPanel
+                notes={data.notes}
+                taskPalette={data.settings.taskPalette}
+                onAddNote={addNote}
+                onUpdateNote={updateNote}
+                onTogglePin={togglePinNote}
+                onDeleteNote={deleteNote}
               />
             ) : (
               <ScheduleFeed
